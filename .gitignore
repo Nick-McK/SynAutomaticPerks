@@ -3,6 +3,12 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/master/VisualStudio.gitignore
 
+# ignore service dirs
+.*
+# ignore md with exceptions
+*.md
+!README.md
+
 # User-specific files
 *.rsuser
 *.suo
