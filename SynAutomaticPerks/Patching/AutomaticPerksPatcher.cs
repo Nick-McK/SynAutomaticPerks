@@ -1,14 +1,14 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Plugins.Cache;
 using Mutagen.Bethesda.Skyrim;
 using Mutagen.Bethesda.Synthesis;
 using Noggog;
 using SynAutomaticPerks.Extensions;
 using SynAutomaticPerks.Settings;
+using SynAutomaticPerks.Utils;
 
 namespace SynAutomaticPerks.Patching
 {
@@ -39,6 +39,10 @@ namespace SynAutomaticPerks.Patching
             ActorValue.Restoration,
             ActorValue.Enchanting,
         };
+
+        // Skill and ActorValue share their numbering, so one buffer big enough for the highest
+        // skill covers every lookup
+        private const int SkillSlots = (int)Skill.Enchanting + 1;
 
         internal static void Run(IPatcherState<ISkyrimMod, ISkyrimModGetter> state, PatcherSettings settings)
         {
@@ -73,7 +77,16 @@ namespace SynAutomaticPerks.Patching
             int progressCounter = 1000;
             Console.WriteLine("Patching npcs...");
 
-            foreach (var npcGetter in state.LoadOrder.PriorityOrder.Npc().WinningOverrides())
+            // materialized once: the template index needs every npc and the loop below walks the
+            // same list. Deleted records stay in so a broken template chain resolves the way it
+            // did through the link cache; the loop skips them itself.
+            var npcs = state.LoadOrder.PriorityOrder.Npc().WinningOverrides(includeDeletedRecords: true).ToList();
+            LoadOrderIndex.FillNpcs(state, npcs);
+
+            // reused for every npc: the skill check runs once per perk per npc
+            var skillTotals = new float[SkillSlots];
+
+            foreach (var npcGetter in npcs)
             {
                 // skip invalid
                 if (npcGetter == null || npcGetter.IsDeleted) continue;
@@ -100,19 +113,23 @@ namespace SynAutomaticPerks.Patching
                 {
                     if (useNpcExclude && npcGetter.EditorID.HasAnyFromList(asis.NPCExclusions)) continue;
                     if (useNpcInclude && !npcGetter.EditorID.HasAnyFromList(asis.NPCInclusions)) continue;
-                    if (useNpcKeywordExclude && HasExcludedKeyword(npcGetter, state.LinkCache, asis.NPCKeywordExclusions)) continue;
+                    if (useNpcKeywordExclude && HasExcludedKeyword(npcGetter, state, asis.NPCKeywordExclusions)) continue;
                 }
 
-                if (!npcGetter.TryUnTemplate(state.LinkCache, NpcConfiguration.TemplateFlag.Stats, out var untemplatedNpc)) continue;
+                if (!npcGetter.TryUnTemplate(state, NpcConfiguration.TemplateFlag.Stats, out var untemplatedNpc)) continue;
 
-                bool hasPerks = npcGetter.Perks != null && npcGetter.Perks.Count > 0;
-                var npcPerkKeys = hasPerks ? new HashSet<FormKey>(npcGetter.Perks!.Select(p => p.Perk.FormKey)) : new HashSet<FormKey>();
+                // a record without skill data cannot meet a skill requirement
+                if (!TryReadSkillTotals(untemplatedNpc, skillTotals)) continue;
+
+                var npcPerkKeys = npcGetter.Perks != null && npcGetter.Perks.Count > 0
+                    ? new HashSet<FormKey>(npcGetter.Perks.Select(p => p.Perk.FormKey))
+                    : null;
 
                 var perksToAdd = new HashSet<IPerkGetter>();
                 foreach (var perkInfo in perkInfos)
                 {
-                    if (hasPerks && npcPerkKeys.Contains(perkInfo.Key.FormKey)) continue;
-                    if (!HasRequiredSkills(untemplatedNpc, perkInfo.Value)) continue;
+                    if (npcPerkKeys != null && npcPerkKeys.Contains(perkInfo.Key.FormKey)) continue;
+                    if (!HasRequiredSkills(skillTotals, perkInfo.Value)) continue;
 
                     perksToAdd.Add(perkInfo.Key);
                 }
@@ -141,24 +158,56 @@ namespace SynAutomaticPerks.Patching
             Console.WriteLine($"\n\nOverall patched {patchedNpcCount} npcs");
         }
 
-        private static bool HasRequiredSkills(INpcGetter npc, PerkInfo perkInfo)
+        /// <summary>
+        /// Fills <paramref name="totals"/> with the npc's skill values plus its skill offsets.
+        /// </summary>
+        /// <returns>False when the npc has no skill data at all.</returns>
+        /// <remarks>
+        /// PlayerSkills of a record that no mod modified is a binary overlay that rebuilds both of
+        /// its dictionaries on every property read, so the values are read once per npc here
+        /// instead of twice per perk condition.
+        /// </remarks>
+        private static bool TryReadSkillTotals(INpcGetter npc, float[] totals)
         {
-            foreach (var condition in perkInfo.Conditions)
+            var playerSkills = npc.PlayerSkills;
+            if (playerSkills == null) return false;
+
+            Array.Clear(totals);
+            foreach (var skillValue in playerSkills.SkillValues)
             {
-                var skillValue = npc.PlayerSkills!.SkillValues[condition.ActorSkill] + npc.PlayerSkills.SkillOffsets[condition.ActorSkill];
-                if (skillValue < condition.Value) return false;
+                var slot = (int)skillValue.Key;
+                if ((uint)slot < (uint)totals.Length) totals[slot] = skillValue.Value;
+            }
+
+            foreach (var skillOffset in playerSkills.SkillOffsets)
+            {
+                var slot = (int)skillOffset.Key;
+                if ((uint)slot < (uint)totals.Length) totals[slot] += skillOffset.Value;
             }
 
             return true;
         }
 
-        private static bool HasExcludedKeyword(INpcGetter npc, ILinkCache<ISkyrimMod, ISkyrimModGetter> linkCache, HashSet<StringCompareSettingGroup> exclusions)
+        private static bool HasRequiredSkills(float[] skillTotals, PerkInfo perkInfo)
+        {
+            foreach (var condition in perkInfo.Conditions)
+            {
+                if (skillTotals[(int)condition.ActorSkill] < condition.Value) return false;
+            }
+
+            return true;
+        }
+
+        private static bool HasExcludedKeyword(
+            INpcGetter npc,
+            IPatcherState<ISkyrimMod, ISkyrimModGetter> state,
+            HashSet<StringCompareSettingGroup> exclusions)
         {
             if (npc.Keywords == null) return false;
 
             foreach (var keywordLink in npc.Keywords)
             {
-                if (!keywordLink.TryResolve(linkCache, out var keywordGetter)) continue;
+                if (!LoadOrderIndex.TryGetKeyword(state, keywordLink.FormKey, out var keywordGetter)) continue;
                 if (string.IsNullOrWhiteSpace(keywordGetter.EditorID)) continue;
 
                 if (keywordGetter.EditorID.HasAnyFromList(exclusions)) return true;
