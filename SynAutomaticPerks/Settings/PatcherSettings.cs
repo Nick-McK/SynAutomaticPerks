@@ -20,12 +20,10 @@ namespace SynAutomaticPerks.Settings
     {
         [SynthesisOrder]
         [SynthesisDiskName("NpcModExclude")]
-        //[SynthesisSettingName("Npc Keyword Exclude")]
         [SynthesisTooltip("Determine excluded mods for npcs")]
         public HashSet<ModKey> NpcModExclude = new();
         [SynthesisOrder]
         [SynthesisDiskName("PerkModInclude")]
-        //[SynthesisSettingName("SpellModExclude")]
         [SynthesisTooltip("Determine included mods for perks")]
         public HashSet<ModKey> PerkModInclude = new();
         [SynthesisOrder]
@@ -42,37 +40,30 @@ namespace SynAutomaticPerks.Settings
     {
         [SynthesisOrder]
         [SynthesisDiskName("NPCInclusions")]
-        //[SynthesisSettingName("NPC Include")]
         [SynthesisTooltip("Strings determine included npcs by editor id")]
         public HashSet<StringCompareSettingGroup> NPCInclusions = new();
         [SynthesisOrder]
         [SynthesisDiskName("NPCExclusions")]
-        //[SynthesisSettingName("NPC Exclude")]
         [SynthesisTooltip("Strings determine excluded npcs by editor id")]
         public HashSet<StringCompareSettingGroup> NPCExclusions = new();
         [SynthesisOrder]
         [SynthesisDiskName("NPCModExclusions")]
-        //[SynthesisSettingName("Npc Keyword Exclude")]
         [SynthesisTooltip("Strings determine excluded mods for npcs")]
         public HashSet<StringCompareSettingGroup> NPCModExclusions = new();
         [SynthesisOrder]
         [SynthesisDiskName("NPCKeywordExclusions")]
-        //[SynthesisSettingName("Npc Keyword Exclude")]
-        [SynthesisTooltip("Strings determine excluded npcs by editor id")]
+        [SynthesisTooltip("Strings determine excluded npcs by keyword editor id")]
         public HashSet<StringCompareSettingGroup> NPCKeywordExclusions = new();
         [SynthesisOrder]
         [SynthesisDiskName("PerkInclusions")]
-        //[SynthesisSettingName("Npc Keyword Exclude")]
-        [SynthesisTooltip("Strings determine list of icluded perks to add only. All if empty")]
+        [SynthesisTooltip("Strings determine list of included perks to add only. All if empty")]
         public HashSet<StringCompareSettingGroup> PerkInclusions = new();
         [SynthesisOrder]
         [SynthesisDiskName("PerkExclusons")]
-        //[SynthesisSettingName("Spell Exclude")]
         [SynthesisTooltip("Strings determine excluded perks by editor id")]
         public HashSet<StringCompareSettingGroup> PerkExclusons = new();
         [SynthesisOrder]
         [SynthesisDiskName("PerkModInclusions")]
-        //[SynthesisSettingName("SpellModExclude")]
         [SynthesisTooltip("Strings determine included mods for perks")]
         public HashSet<StringCompareSettingGroup> PerkModInclusions = new();
         [SynthesisOrder]

@@ -1,22 +1,20 @@
 using Mutagen.Bethesda;
-using Mutagen.Bethesda.Plugins;
-using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using Mutagen.Bethesda.Synthesis;
-using SynAutomaticPerks.Extensions;
+using SynAutomaticPerks.Patching;
 using SynAutomaticPerks.Settings;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
 using SynAutomaticPerks.Utils;
+using System;
+using System.Threading.Tasks;
 
 namespace SynAutomaticPerks
 {
     public class Program
     {
-        internal static Lazy<PatcherSettings> Settings = null!;
+        // Filled by Synthesis from settings.json before RunPatch is called, and the only
+        // state this class owns; every consumer below takes the settings as a parameter.
+        private static Lazy<PatcherSettings> Settings = null!;
+
         public static async Task<int> Main(string[] args)
         {
             return await SynthesisPipeline.Instance
@@ -26,23 +24,13 @@ namespace SynAutomaticPerks
                 .Run(args);
         }
 
-        public class ConditionData
-        {
-            public float Value;
-            public Skill ActorSkill;
-        }
-        public class PerkInfo
-        {
-            public List<ConditionData> Conditions = new();
-        }
-
         public static void RunPatch(IPatcherState<ISkyrimMod, ISkyrimModGetter> state)
         {
-            AsisDataReader.SearchAndTryReadASISIni(state);
+            var settings = Settings.Value;
 
-            AsisDataReader.SetAsisAutoSpellsIniValuesToSettings();
+            AsisDataReader.ApplyAutomaticPerksIni(state, settings);
 
-            state.AddPerksToNpc();
+            AutomaticPerksPatcher.Run(state, settings);
         }
     }
 }

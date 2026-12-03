@@ -1,62 +1,56 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SynAutomaticPerks.Extensions
 {
     public static class IniExtensions
     {
+        /// <summary>
+        /// Reads "[section]" and "value" lines of an ASIS ini into section name -> values.
+        /// </summary>
         public static void ReadIniSectionValuesFrom(this Dictionary<string, HashSet<string>> iniSections, string iniPath)
         {
-            //iniSections = new Dictionary<string, HashSet<string>>();
-            using StreamReader sr = new(iniPath);
-            string sectonName = "";
+            using StreamReader reader = new(iniPath);
+            string sectionName = "";
             var sectionValues = new HashSet<string>();
-            while (!sr.EndOfStream)
-            {
-                string? line = sr.ReadLine();
 
-                if (string.IsNullOrWhiteSpace(line)) continue;
-                if (line.Trim().StartsWith(';')) continue;
-                if (line.Trim().StartsWith('[') && line.Trim().EndsWith(']'))
+            while (reader.ReadLine() is { } line)
+            {
+                var trimmed = line.Trim();
+                if (trimmed.Length == 0) continue;
+                if (trimmed.StartsWith(';')) continue;
+
+                if (trimmed.StartsWith('[') && trimmed.EndsWith(']'))
                 {
-                    if (!string.IsNullOrWhiteSpace(sectonName))
+                    if (!string.IsNullOrWhiteSpace(sectionName))
                     {
-                        iniSections.AddSectionValues(sectonName, sectionValues);
+                        iniSections.AddSectionValues(sectionName, sectionValues);
 
                         sectionValues = new HashSet<string>();
                     }
-                    sectonName = line.Trim().Trim('[', ']').Trim();
+                    sectionName = trimmed.Trim('[', ']').Trim();
 
                     continue;
                 }
 
-                if (string.IsNullOrWhiteSpace(sectonName)) continue;
-                var sValue = line.Split(';')[0]; // add value but exclude possible
-                if (!sectionValues.Contains(sValue)) sectionValues.Add(sValue);
+                if (string.IsNullOrWhiteSpace(sectionName)) continue;
+                sectionValues.Add(line.Split(';')[0].Trim()); // drop possible trailing comment
             }
-            iniSections.AddSectionValues(sectonName, sectionValues);
+
+            iniSections.AddSectionValues(sectionName, sectionValues);
         }
 
-        private static void AddSectionValues(this Dictionary<string, HashSet<string>> iniSections, string sectonName, HashSet<string> sectionValues)
+        private static void AddSectionValues(this Dictionary<string, HashSet<string>> iniSections, string sectionName, HashSet<string> sectionValues)
         {
-            if (sectionValues.Count == 0) return;
+            if (string.IsNullOrWhiteSpace(sectionName) || sectionValues.Count == 0) return;
 
-            if (iniSections.ContainsKey(sectonName)) //when for some reason setion is duplicated
+            if (!iniSections.TryGetValue(sectionName, out var section)) //when for some reason section is duplicated
             {
-                var section = iniSections[sectonName];
-                foreach (var v in sectionValues)
-                {
-                    if (!section.Contains(v)) section.Add(v);
-                }
+                iniSections.Add(sectionName, sectionValues);
+                return;
             }
-            else
-            {
-                iniSections.Add(sectonName, sectionValues);
-            }
+
+            section.UnionWith(sectionValues);
         }
     }
 }
