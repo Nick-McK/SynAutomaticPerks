@@ -67,6 +67,10 @@ namespace SynAutomaticPerks.Settings
         [SynthesisTooltip("Strings determine included mods for perks")]
         public HashSet<StringCompareSettingGroup> PerkModInclusions = new();
         [SynthesisOrder]
+        [SynthesisDiskName("ModExclusions")]
+        [SynthesisTooltip("Global mod exclusions read from ASIS.ini, applied to both npcs and perks")]
+        public HashSet<StringCompareSettingGroup> ModExclusions = new();
+        [SynthesisOrder]
         [SynthesisDiskName("ForcedFollowers")]
         [SynthesisTooltip("Strings determine followers by edid")]
         public HashSet<StringCompareSettingGroup> ForcedFollowers = new();

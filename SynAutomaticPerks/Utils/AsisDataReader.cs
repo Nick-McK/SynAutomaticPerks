@@ -11,6 +11,7 @@ namespace SynAutomaticPerks.Utils
     internal static class AsisDataReader
     {
         private const string IniRelativePath = "SkyProc Patchers/ASIS/AutomaticPerks.ini";
+        private const string GlobalIniRelativePath = "SkyProc Patchers/ASIS/ASIS.ini";
 
         /// <summary>
         /// Copies the sections of 'Data\SkyProc Patchers\ASIS\AutomaticPerks.ini' into the matching
@@ -18,6 +19,8 @@ namespace SynAutomaticPerks.Utils
         /// </summary>
         internal static void ApplyAutomaticPerksIni(IPatcherState<ISkyrimMod, ISkyrimModGetter> state, PatcherSettings settings)
         {
+            ApplyGlobalModExclusions(state, settings);
+
             var iniPath = Path.Combine(state.DataFolderPath, IniRelativePath);
             if (!File.Exists(iniPath)) return;
 
@@ -30,10 +33,10 @@ namespace SynAutomaticPerks.Utils
             {
                 ("NPCInclusions", settings.ASIS.NPCInclusions, CompareType.StartsWith),
                 ("NPCExclusions", settings.ASIS.NPCExclusions, CompareType.Contains),
-                ("NPCKeywordExclusions", settings.ASIS.NPCKeywordExclusions, CompareType.StartsWith),
+                ("NPCKeywordExclusions", settings.ASIS.NPCKeywordExclusions, CompareType.Equals),
                 ("NPCModExclusions", settings.ASIS.NPCModExclusions, CompareType.Equals),
                 ("PerkModInclusions", settings.ASIS.PerkModInclusions, CompareType.Equals),
-                ("PerkInclusions", settings.ASIS.PerkInclusions, CompareType.Equals),
+                ("PerkInclusions", settings.ASIS.PerkInclusions, CompareType.Contains),
                 ("PERKEXCLUSIONSCONTAINS", settings.ASIS.PerkExclusons, CompareType.Contains),
                 ("PERKEXCLUSIONSSTARTSWITH", settings.ASIS.PerkExclusons, CompareType.StartsWith),
                 ("ForcedFollowers", settings.ASIS.ForcedFollowers, CompareType.Equals),
@@ -63,6 +66,35 @@ namespace SynAutomaticPerks.Utils
             }
 
             Console.WriteLine($"Added {iniSectionsCount} sections and {iniValuesCount} values from 'AutomaticPerks.ini'");
+        }
+
+        /// <summary>
+        /// Reads the global '[ModExclusions]' section of 'ASIS.ini'. ASIS applies it to both the npcs
+        /// and the perks, so the list lands in its own setting and is checked in both places.
+        /// </summary>
+        private static void ApplyGlobalModExclusions(IPatcherState<ISkyrimMod, ISkyrimModGetter> state, PatcherSettings settings)
+        {
+            var iniPath = Path.Combine(state.DataFolderPath, GlobalIniRelativePath);
+            if (!File.Exists(iniPath)) return;
+
+            Dictionary<string, HashSet<string>> iniSections = new();
+            iniSections.ReadIniSectionValuesFrom(iniPath);
+
+            if (!iniSections.TryGetValue("ModExclusions", out var values)) return;
+
+            var group = new StringCompareSettingGroup { Comment = "ModExclusions" };
+            foreach (var value in values)
+            {
+                group.StringsList.Add(new StringCompareSetting
+                {
+                    Name = value,
+                    IgnoreCase = true,
+                    Compare = CompareType.Equals
+                });
+            }
+
+            settings.ASIS.ModExclusions.Add(group);
+            Console.WriteLine($"Added {values.Count} global mod exclusions from 'ASIS.ini'");
         }
     }
 }

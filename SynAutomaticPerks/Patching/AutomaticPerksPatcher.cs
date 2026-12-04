@@ -67,6 +67,7 @@ namespace SynAutomaticPerks.Patching
 
             bool useNpcModExclude = native.NpcModExclude.HasAnyValidValue();
             bool useNpcModExcludeByName = asis.NPCModExclusions.HasAnyValidValue();
+            bool useModExclude = asis.ModExclusions.HasAnyValidValue();
             bool useNpcExclude = asis.NPCExclusions.HasAnyValidValue();
             bool useNpcInclude = asis.NPCInclusions.HasAnyValidValue();
             bool useNpcKeywordExclude = asis.NPCKeywordExclusions.HasAnyValidValue();
@@ -97,6 +98,7 @@ namespace SynAutomaticPerks.Patching
                 var sourceModKey = npcGetter.FormKey.ModKey;
                 if (useNpcModExclude && native.NpcModExclude.Contains(sourceModKey)) continue;
                 if (useNpcModExcludeByName && sourceModKey.FileName.String.HasAnyFromList(asis.NPCModExclusions)) continue;
+                if (useModExclude && sourceModKey.FileName.String.HasAnyFromList(asis.ModExclusions)) continue;
 
                 // followers specific checks
                 bool isFollower = useForcedFollowers
@@ -223,6 +225,7 @@ namespace SynAutomaticPerks.Patching
             bool useModInclude = settings.NativeSettings.PerkModInclude.HasAnyValidValue() || asis.PerkModInclusions.HasAnyValidValue();
             bool usePerkInclude = asis.PerkInclusions.HasAnyValidValue();
             bool usePerkExclude = asis.PerkExclusons.HasAnyValidValue();
+            bool useModExclude = asis.ModExclusions.HasAnyValidValue();
 
             Dictionary<IPerkGetter, PerkInfo> perkInfos = new();
             Console.WriteLine("Get valid perks infos..");
@@ -235,6 +238,7 @@ namespace SynAutomaticPerks.Patching
                 if (perkGetter == null || perkGetter.IsDeleted) continue;
 
                 var sourceModKey = perkGetterContext.ModKey;
+                if (useModExclude && sourceModKey.FileName.String.HasAnyFromList(asis.ModExclusions)) continue;
                 if (useModInclude && !settings.NativeSettings.PerkModInclude.Contains(sourceModKey)
                     && !sourceModKey.FileName.String.HasAnyFromList(asis.PerkModInclusions)) continue;
 
@@ -254,15 +258,15 @@ namespace SynAutomaticPerks.Patching
                     if (floatCondition.Data is not IGetBaseActorValueConditionDataGetter baseActorValue) continue;
 
                     var actorValue = baseActorValue.ActorValue;
-                    if (!ValidActorValues.Contains(actorValue)) continue;
-
-                    if (!Enum.TryParse<Skill>(actorValue.ToString(), out var skill))
+                    if (!ValidActorValues.Contains(actorValue))
                     {
+                        // a GetBaseActorValue requirement on a non-skill value cannot be judged from the
+                        // npc's skills, so the whole perk is skipped the same way ASIS does
                         failed = true;
                         continue;
                     }
 
-                    perkInfo.Conditions.Add(new PerkCondition(skill, floatCondition.ComparisonValue));
+                    perkInfo.Conditions.Add(new PerkCondition((Skill)actorValue, floatCondition.ComparisonValue));
                 }
 
                 if (!failed && perkInfo.Conditions.Count > 0) perkInfos.Add(perkGetter, perkInfo);
