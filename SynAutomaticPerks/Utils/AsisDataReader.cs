@@ -74,6 +74,8 @@ namespace SynAutomaticPerks.Utils
         /// </summary>
         private static void ApplyGlobalModExclusions(IPatcherState<ISkyrimMod, ISkyrimModGetter> state, PatcherSettings settings)
         {
+            if (!settings.NativeSettings.ReadModExclusionsFromAsisIni) return;
+
             var iniPath = Path.Combine(state.DataFolderPath, GlobalIniRelativePath);
             if (!File.Exists(iniPath)) return;
 

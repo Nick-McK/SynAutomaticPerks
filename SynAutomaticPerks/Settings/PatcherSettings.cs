@@ -19,6 +19,10 @@ namespace SynAutomaticPerks.Settings
     public class NativeSettings
     {
         [SynthesisOrder]
+        [SynthesisDiskName("ReadModExclusionsFromAsisIni")]
+        [SynthesisTooltip("Read the global [ModExclusions] section of ASIS.ini and exclude those mods for npcs and perks")]
+        public bool ReadModExclusionsFromAsisIni = true;
+        [SynthesisOrder]
         [SynthesisDiskName("NpcModExclude")]
         [SynthesisTooltip("Determine excluded mods for npcs")]
         public HashSet<ModKey> NpcModExclude = new();
