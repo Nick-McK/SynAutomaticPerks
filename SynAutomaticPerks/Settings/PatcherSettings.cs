@@ -8,79 +8,95 @@ namespace SynAutomaticPerks.Settings
     public class PatcherSettings
     {
         [SynthesisOrder]
-        [SynthesisTooltip("Native settings of the patcher containing more convenient way to add items to lists")]
+        [SynthesisSettingName("Native Settings")]
+        [SynthesisTooltip("Patcher specific options with dropdown lists to pick mods, factions and npcs directly")]
         public NativeSettings NativeSettings = new();
 
         [SynthesisOrder]
-        [SynthesisTooltip("ASIS like options, can be read from ASIS AutomaticSpell.ini if exist or entered manually here")]
+        [SynthesisSettingName("ASIS Options")]
+        [SynthesisTooltip("ASIS style string filters, read from AutomaticPerks.ini when it exists or entered manually here")]
         public ASISOptions ASIS = new();
     }
 
     public class NativeSettings
     {
         [SynthesisOrder]
-        [SynthesisDiskName("ReadModExclusionsFromAsisIni")]
+        [SynthesisSettingName("NPC Mod Exclusions")]
+        [SynthesisTooltip("Mods whose npcs never get perks")]
+        public HashSet<ModKey> NpcModExclude = new();
+
+        [SynthesisOrder]
+        [SynthesisSettingName("Perk Mod Inclusions")]
+        [SynthesisTooltip("Only perks from these mods are added. Empty means all mods")]
+        public HashSet<ModKey> PerkModInclude = new();
+
+        [SynthesisOrder]
+        [SynthesisSettingName("Forced Follower NPCs")]
+        [SynthesisTooltip("NPCs always treated as followers, so npc exclusions and inclusions do not apply to them")]
+        public HashSet<FormLink<INpcGetter>> ForcedFollowersNpc = new();
+
+        [SynthesisOrder]
+        [SynthesisSettingName("Follower Factions")]
+        [SynthesisTooltip("NPCs in these factions are treated as followers, so npc exclusions and inclusions do not apply to them")]
+        public HashSet<FormLink<IFactionGetter>> FollowersFactions = new();
+
+        [SynthesisOrder]
+        [SynthesisSettingName("Read Mod Exclusions From ASIS.ini")]
         [SynthesisTooltip("Read the global [ModExclusions] section of ASIS.ini and exclude those mods for npcs and perks")]
         public bool ReadModExclusionsFromAsisIni = true;
-        [SynthesisOrder]
-        [SynthesisDiskName("NpcModExclude")]
-        [SynthesisTooltip("Determine excluded mods for npcs")]
-        public HashSet<ModKey> NpcModExclude = new();
-        [SynthesisOrder]
-        [SynthesisDiskName("PerkModInclude")]
-        [SynthesisTooltip("Determine included mods for perks")]
-        public HashSet<ModKey> PerkModInclude = new();
-        [SynthesisOrder]
-        [SynthesisDiskName("FollowersFactions")]
-        [SynthesisTooltip("Followers factions to detect followers")]
-        public HashSet<FormLink<IFactionGetter>> FollowersFactions = new();
-        [SynthesisOrder]
-        [SynthesisDiskName("ForcedFollowersNpc")]
-        [SynthesisTooltip("List of npcs which will be detected as followers")]
-        public HashSet<FormLink<INpcGetter>> ForcedFollowersNpc = new();
     }
 
     public class ASISOptions
     {
         [SynthesisOrder]
-        [SynthesisDiskName("NPCInclusions")]
-        [SynthesisTooltip("Strings determine included npcs by editor id")]
+        [SynthesisSettingName("NPC Inclusions")]
+        [SynthesisTooltip("NPCs whose EditorID matches any of these strings get perks. Empty means all npcs")]
         public HashSet<StringCompareSettingGroup> NPCInclusions = new();
+
         [SynthesisOrder]
-        [SynthesisDiskName("NPCExclusions")]
-        [SynthesisTooltip("Strings determine excluded npcs by editor id")]
+        [SynthesisSettingName("NPC Exclusions")]
+        [SynthesisTooltip("NPCs whose EditorID matches any of these strings are skipped")]
         public HashSet<StringCompareSettingGroup> NPCExclusions = new();
+
         [SynthesisOrder]
-        [SynthesisDiskName("NPCModExclusions")]
-        [SynthesisTooltip("Strings determine excluded mods for npcs")]
+        [SynthesisSettingName("NPC Mod Exclusions")]
+        [SynthesisTooltip("NPCs from a mod whose file name matches any of these strings are skipped")]
         public HashSet<StringCompareSettingGroup> NPCModExclusions = new();
+
         [SynthesisOrder]
-        [SynthesisDiskName("NPCKeywordExclusions")]
-        [SynthesisTooltip("Strings determine excluded npcs by keyword editor id")]
+        [SynthesisSettingName("NPC Keyword Exclusions")]
+        [SynthesisTooltip("NPCs that have a keyword whose EditorID matches any of these strings are skipped")]
         public HashSet<StringCompareSettingGroup> NPCKeywordExclusions = new();
+
         [SynthesisOrder]
-        [SynthesisDiskName("PerkInclusions")]
-        [SynthesisTooltip("Strings determine list of included perks to add only. All if empty")]
+        [SynthesisSettingName("Perk Inclusions")]
+        [SynthesisTooltip("Only perks whose EditorID matches any of these strings are added. Empty means all perks")]
         public HashSet<StringCompareSettingGroup> PerkInclusions = new();
+
         [SynthesisOrder]
-        [SynthesisDiskName("PerkExclusons")]
-        [SynthesisTooltip("Strings determine excluded perks by editor id")]
-        public HashSet<StringCompareSettingGroup> PerkExclusons = new();
+        [SynthesisSettingName("Perk Exclusions")]
+        [SynthesisDiskName("PerkExclusons")] // legacy misspelling, kept so existing settings.json files still load
+        [SynthesisTooltip("Perks whose EditorID matches any of these strings are skipped")]
+        public HashSet<StringCompareSettingGroup> PerkExclusions = new();
+
         [SynthesisOrder]
-        [SynthesisDiskName("PerkModInclusions")]
-        [SynthesisTooltip("Strings determine included mods for perks")]
+        [SynthesisSettingName("Perk Mod Inclusions")]
+        [SynthesisTooltip("Only perks from a mod whose file name matches any of these strings are added. Empty means all mods")]
         public HashSet<StringCompareSettingGroup> PerkModInclusions = new();
+
         [SynthesisOrder]
-        [SynthesisDiskName("ModExclusions")]
-        [SynthesisTooltip("Global mod exclusions read from ASIS.ini, applied to both npcs and perks")]
-        public HashSet<StringCompareSettingGroup> ModExclusions = new();
-        [SynthesisOrder]
-        [SynthesisDiskName("ForcedFollowers")]
-        [SynthesisTooltip("Strings determine followers by edid")]
+        [SynthesisSettingName("Forced Follower NPCs")]
+        [SynthesisTooltip("NPCs whose EditorID matches any of these strings are always treated as followers")]
         public HashSet<StringCompareSettingGroup> ForcedFollowers = new();
+
         [SynthesisOrder]
-        [SynthesisDiskName("FollowersFactions")]
-        [SynthesisTooltip("Strings determine follower factions")]
+        [SynthesisSettingName("Follower Factions")]
+        [SynthesisTooltip("Factions whose form id (XXXXXX=Plugin.esp) matches any of these strings mark their npcs as followers")]
         public HashSet<StringCompareSettingGroup> FollowersFactions = new();
+
+        [SynthesisOrder]
+        [SynthesisSettingName("Global Mod Exclusions")]
+        [SynthesisTooltip("Read from the [ModExclusions] section of ASIS.ini and applied to both npcs and perks")]
+        public HashSet<StringCompareSettingGroup> ModExclusions = new();
     }
 }

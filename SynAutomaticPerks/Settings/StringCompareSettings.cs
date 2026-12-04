@@ -5,27 +5,37 @@ using System.Text.RegularExpressions;
 
 namespace SynAutomaticPerks.Settings
 {
+    [SynthesisObjectNameMember(nameof(Name))]
     public class StringCompareSetting
     {
-        [SynthesisTooltip("String keyword name which search for")]
+        [SynthesisOrder]
+        [SynthesisSettingName("String")]
+        [SynthesisTooltip("Text to look for in the name being checked")]
         public string? Name;
-        [SynthesisSettingName("Compare type")]
-        [SynthesisTooltip("Compare type, how to compare")]
+        [SynthesisOrder]
+        [SynthesisSettingName("Compare Mode")]
+        [SynthesisTooltip("How the text is compared")]
         public CompareType Compare = CompareType.Contains;
-        [SynthesisTooltip("Case insensitive compare, comparing ignore case")]
+        [SynthesisOrder]
+        [SynthesisSettingName("Ignore Case")]
+        [SynthesisTooltip("Match regardless of upper/lower case")]
         public bool IgnoreCase = true;
-        [SynthesisTooltip("Commentary for the strings. Just to understand")]
+        [SynthesisOrder]
+        [SynthesisSettingName("Comment")]
+        [SynthesisTooltip("Optional note about this string")]
         public string? Comment;
     }
 
     [SynthesisObjectNameMember(nameof(Comment))]
     public class StringCompareSettingGroup
     {
-        [SynthesisSettingName("StringsList")]
-        [SynthesisTooltip("Click to open string parameters")]
+        [SynthesisOrder]
+        [SynthesisSettingName("Strings")]
+        [SynthesisTooltip("Strings to match, each with its own compare mode")]
         public List<StringCompareSetting> StringsList = new();
+        [SynthesisOrder]
         [SynthesisSettingName("Comment")]
-        [SynthesisTooltip("Some comment info about the group")]
+        [SynthesisTooltip("Optional note describing this group")]
         public string Comment = "";
     }
 

@@ -224,7 +224,7 @@ namespace SynAutomaticPerks.Patching
 
             bool useModInclude = settings.NativeSettings.PerkModInclude.HasAnyValidValue() || asis.PerkModInclusions.HasAnyValidValue();
             bool usePerkInclude = asis.PerkInclusions.HasAnyValidValue();
-            bool usePerkExclude = asis.PerkExclusons.HasAnyValidValue();
+            bool usePerkExclude = asis.PerkExclusions.HasAnyValidValue();
             bool useModExclude = asis.ModExclusions.HasAnyValidValue();
 
             Dictionary<IPerkGetter, PerkInfo> perkInfos = new();
@@ -245,7 +245,7 @@ namespace SynAutomaticPerks.Patching
                 var edid = perkGetter.EditorID ?? "";
                 bool edidEmpty = edid.Length == 0;
                 if (usePerkInclude && !edidEmpty && !edid.HasAnyFromList(asis.PerkInclusions)) continue;
-                if (usePerkExclude && !edidEmpty && edid.HasAnyFromList(asis.PerkExclusons)) continue;
+                if (usePerkExclude && !edidEmpty && edid.HasAnyFromList(asis.PerkExclusions)) continue;
 
                 var perkInfo = new PerkInfo();
                 bool failed = false;

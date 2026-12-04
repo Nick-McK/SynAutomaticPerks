@@ -37,8 +37,8 @@ namespace SynAutomaticPerks.Utils
                 ("NPCModExclusions", settings.ASIS.NPCModExclusions, CompareType.Equals),
                 ("PerkModInclusions", settings.ASIS.PerkModInclusions, CompareType.Equals),
                 ("PerkInclusions", settings.ASIS.PerkInclusions, CompareType.Contains),
-                ("PERKEXCLUSIONSCONTAINS", settings.ASIS.PerkExclusons, CompareType.Contains),
-                ("PERKEXCLUSIONSSTARTSWITH", settings.ASIS.PerkExclusons, CompareType.StartsWith),
+                ("PERKEXCLUSIONSCONTAINS", settings.ASIS.PerkExclusions, CompareType.Contains),
+                ("PERKEXCLUSIONSSTARTSWITH", settings.ASIS.PerkExclusions, CompareType.StartsWith),
                 ("ForcedFollowers", settings.ASIS.ForcedFollowers, CompareType.Equals),
                 ("FollowersFactions", settings.ASIS.FollowersFactions, CompareType.Equals),
             };
