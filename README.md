@@ -1,3 +1,9 @@
+# This fork
+You likely don't want this fork, these are tweaks to try and disable some of the insanity that happens when using lots of perk overhauls.
+For example Vokriinator Black will give every NPC a stupid amount of perks. I want to limit this somewhat but also not have to use SPID
+to lookup perks and manually add/filter them onto NPCs based on archetype etc..
+
+
 # SynAutomaticPerks
 
 [Synthesis](https://github.com/Mutagen-Modding/Synthesis) implementation of ASIS AutomaticPerks patcher with additional features and fixes.
