@@ -136,6 +136,13 @@ namespace SynAutomaticPerks.Patching
                     perksToAdd.Add(perkInfo.Key);
                 }
 
+                if (native.UseBudget)
+                {
+                    if (npcGetter.FormKey == new FormKey(ModKey.FromNameAndExtension("Skyrim.esm"), 0x14)
+                        || npcGetter.FormKey == new FormKey(ModKey.FromNameAndExtension("Skyrim.esm"), 0x7)) continue;
+                    perksToAdd = Budget.Select(npcGetter, untemplatedNpc, npcPerkKeys, perksToAdd,
+                        perkInfos, skillTotals, native);
+                }
                 if (perksToAdd.Count == 0) continue;
 
                 patchedNpcCount++;

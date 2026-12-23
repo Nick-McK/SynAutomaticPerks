@@ -20,6 +20,16 @@ namespace SynAutomaticPerks.Settings
 
     public class NativeSettings
     {
+        public bool UseBudget = true;
+        public int PointsPerTenLevels = 8;
+        public int MaxAddedPerks = 80;
+        public int EligiblePercent = 50;
+        public int ReferencePlayerLevel = 30;
+        public int Seed = 12345;
+        public bool RequirePerks = true;
+        public int BranchWeight = 2;
+        public string TraceEditorId = "Krosis";
+
         [SynthesisOrder]
         [SynthesisSettingName("NPC Mod Exclusions")]
         [SynthesisTooltip("Mods whose npcs never get perks")]
